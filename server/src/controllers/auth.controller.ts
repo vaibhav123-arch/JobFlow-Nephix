@@ -14,7 +14,11 @@ const registerUser = async(
     });
   }
 
-  const existingUser= await User.findOne({email});
+ const normalizedEmail = email.trim().toLowerCase();
+
+const existingUser = await User.findOne({
+    email: normalizedEmail
+});
 
   if(existingUser){
     return res.status(409).json({
@@ -26,7 +30,7 @@ const registerUser = async(
 
   const newUser = await User.create({
     name,
-    email,
+    email:normalizedEmail,
     password:hashedPassword
   });
 
