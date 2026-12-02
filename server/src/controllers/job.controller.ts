@@ -2,7 +2,7 @@ import type{Request,Response,NextFunction} from "express";
 import Job from "../models/job.model.js";
 import mongoose from "mongoose";
 
-const getJobs = async(req:Request,res:Response,next:NextFunction)=>{
+const getJobs = async(req:Request,res:Response ,next:NextFunction)=>{
 try{
 const jobs = await Job.find();    
  return res.json({
@@ -10,14 +10,11 @@ const jobs = await Job.find();
     "jobs" : jobs
 });
 }
-catch(error){
-    return res.status(500).json({
-        "message" : "jobs fetching failed",
-        "jobs" : error
-    });
-}
+catch(error) {
+   return next(error);
+    };
 };
-const createJob = async(req:Request , res:Response)=>{
+const createJob = async(req:Request , res:Response ,next:NextFunction)=>{
     try{
 
       if (
@@ -94,15 +91,13 @@ const createJob = async(req:Request , res:Response)=>{
             "job": newJob
         });
     }
-    catch(error){
-        return res.status(500).json({
-            "message":"Job not created",
-            error:error
-        });
-    }
+    catch(error) {
+    return next(error);
+    };
+
 };
 
-const updateJob = async(req:Request , res:Response )=>{
+const updateJob = async(req:Request , res:Response ,next:NextFunction)=>{
    
 
     try{
@@ -201,15 +196,12 @@ const updateJob = async(req:Request , res:Response )=>{
             job:updated    
         });
     }
-    catch(error){
-        return res.status(500).json({
-            "message" : "Job not updated",
-            error:error
-        });
-    }
+    catch(error) {
+    return next(error);
+    };
 };
 
-const deleteJob = async(req:Request , res:Response)=>{
+const deleteJob = async(req:Request , res:Response ,next:NextFunction)=>{
     try{
         if(!mongoose.isValidObjectId(req.params.id)){
             return res.status(400).json({
@@ -229,12 +221,9 @@ const deleteJob = async(req:Request , res:Response)=>{
             job : deleted
         });
     }
-    catch(error){
-       return res.status(500).json({
-            message : "failed to delete job",
-            error : error
-        });
-    }
+   catch(error) {
+    return next(error);
+    };
 };
 
 
