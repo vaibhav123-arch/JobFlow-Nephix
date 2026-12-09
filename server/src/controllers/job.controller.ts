@@ -83,7 +83,8 @@ const createJob = async(req:Request , res:Response ,next:NextFunction)=>{
         description,
         location,
         salary: req.body.salary,
-        isRemote: req.body.isRemote
+        isRemote: req.body.isRemote,
+        employer: req.user!.id
         });
 
         return res.status(201).json({
@@ -179,21 +180,32 @@ const updateJob = async(req:Request , res:Response ,next:NextFunction)=>{
             )
         );
 
-        const updated = await Job.findByIdAndUpdate(
-            req.params.id,
-            updateData,
-            {new:true , runValidators:true}
-        );
+       const job = await Job.findById(req.params.id);
 
-        if(!updated){
-            return res.status(404).json({
-                "message": "job not found"
-            });
-        }
-
+       if (!job) {
+       return res.status(404).json({
+       message: "Job not found"
+       });
+      }
+      
+     if (!job.employer || job.employer.toString() !== req.user!.id) {
+    return res.status(403).json({
+        message: "You are not authorized to modify this job"
+      });
+     }
+      
+     const updated = await Job.findByIdAndUpdate(
+    req.params.id,
+    updateData,
+    {
+        new: true,
+        runValidators: true
+    }
+    );
+        
         return res.status(200).json({
             "message": "Job updated successfully",
-            job:updated    
+            job:updated   
         });
     }
     catch(error) {

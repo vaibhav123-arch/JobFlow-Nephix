@@ -7,9 +7,15 @@ interface IJob {
     location:string;
     salary?:number;
     isRemote?:boolean;
+    employer: mongoose.Types.ObjectId;
 }
 
 const jobSchema = new mongoose.Schema<IJob>({
+    employer: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+    },
     title:{
         type: String,
         required:true
