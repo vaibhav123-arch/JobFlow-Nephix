@@ -1,6 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
+interface JwtPayload {
+    id: string;
+    role: "jobseeker" | "employer";
+}
+
 const authMiddleware = (
     req: Request,
     res: Response,
@@ -24,9 +29,11 @@ const authMiddleware = (
     throw new Error("JWT_SECRET is not configured");
     }
  
-    const decoded = jwt.verify(token, jwtSecret);
+    const decoded = jwt.verify(token, jwtSecret) as JwtPayload;
 
-    return(next);
+    req.user = decoded;
+
+    return next();
 }catch(error) {
         return res.status(401).json({
             message: "Invalid or expired token"
