@@ -4,6 +4,7 @@ import jobRoutes from "./routes/job.routes.js";
 import connectDB from "./config/database.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
+import applicationRoutes from "./routes/application.routes.js";
 
 const app = express();
 app.use(express.json());
@@ -24,6 +25,8 @@ app.use('/api/jobs',jobRoutes);
 app.use('/api/auth',authRoutes);
 
 app.use(errorMiddleware);
+
+app.use("/api/applications", applicationRoutes);
 
 const startServer = async()=>{
     await connectDB();

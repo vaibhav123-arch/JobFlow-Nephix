@@ -2,18 +2,172 @@ import type{Request,Response,NextFunction} from "express";
 import Job from "../models/job.model.js";
 import mongoose from "mongoose";
 
-const getJobs = async(req:Request,res:Response ,next:NextFunction)=>{
-try{
-const jobs = await Job.find();    
- return res.json({
-    "message" : "Jobs fetched successfully",
-    "jobs" : jobs
-});
-}
-catch(error) {
-   return next(error);
-    };
+const escapeRegex = (value: string) => {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
+
+
+const getJobs = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+        const {
+            search,
+            location,
+            isRemote,
+            minSalary,
+            maxSalary,
+            sort,
+            page = "1",
+            limit = "10"
+        } = req.query;
+
+        if (
+    (search && (typeof search !== "string" || search.length > 100)) ||
+    (location && (typeof location !== "string" || location.length > 100))
+) {
+    return res.status(400).json({
+        message: "Search and location must be strings under 100 characters"
+    });
+}
+
+        // Build MongoDB filter
+        const filter: any = {};
+
+        if (search) {
+    const safeSearch = escapeRegex(search);
+
+    filter.$or = [
+        { title: { $regex: safeSearch, $options: "i" } },
+        { company: { $regex: safeSearch, $options: "i" } },
+        { description: { $regex: safeSearch, $options: "i" } }
+    ];
+}
+if (location) {
+    const safeLocation = escapeRegex(location as string);
+
+    filter.location = {
+        $regex: safeLocation,
+        $options: "i"
+    };
+}
+
+        if (isRemote !== undefined) {
+            if (isRemote !== "true" && isRemote !== "false") {
+                return res.status(400).json({
+                    message: "isRemote must be true or false"
+                });
+            }
+
+            filter.isRemote = isRemote === "true";
+        }
+
+        if (minSalary !== undefined || maxSalary !== undefined) {
+            filter.salary = {};
+
+            if (minSalary !== undefined) {
+                const min = Number(minSalary);
+
+                if (!Number.isFinite(min) || min < 0) {
+                    return res.status(400).json({
+                        message: "Invalid minimum salary"
+                    });
+                }
+
+                filter.salary.$gte = min;
+            }
+
+            if (maxSalary !== undefined) {
+                const max = Number(maxSalary);
+
+                if (!Number.isFinite(max) || max < 0) {
+                    return res.status(400).json({
+                        message: "Invalid maximum salary"
+                    });
+                }
+
+                filter.salary.$lte = max;
+            }
+        }
+
+        if (
+    minSalary !== undefined &&
+    maxSalary !== undefined &&
+    Number(minSalary) > Number(maxSalary)
+    ) {
+    return res.status(400).json({
+        message: "Minimum salary cannot exceed maximum salary"
+    });
+   }
+
+        // Pagination
+        const currentPage = Number(page);
+        const pageSize = Number(limit);
+
+        if (
+            !Number.isInteger(currentPage) ||
+            currentPage < 1 ||
+            !Number.isInteger(pageSize) ||
+            pageSize < 1 ||
+            pageSize > 100
+        ) {
+            return res.status(400).json({
+                message: "Invalid page or limit"
+            });
+        }
+
+        // Sorting
+        if (
+    sort !== undefined &&
+    sort !== "salary" &&
+    sort !== "-salary" &&
+    sort !== "newest"
+) {
+    return res.status(400).json({
+        message: "Invalid sort option"
+    });
+}
+
+const sortOptions: any = {};
+
+if (sort === "salary") {
+    sortOptions.salary = 1;
+} else if (sort === "-salary") {
+    sortOptions.salary = -1;
+} else {
+    sortOptions.createdAt = -1;
+}
+
+const skip = (currentPage - 1) * pageSize;
+
+const [jobs, totalJobs] = await Promise.all([
+    Job.find(filter)
+        .sort(sortOptions)
+        .skip(skip)
+        .limit(pageSize),
+
+    Job.countDocuments(filter)
+]);
+
+return res.status(200).json({
+    message: "Jobs fetched successfully",
+    pagination: {
+        totalJobs,
+        currentPage,
+        totalPages: Math.ceil(totalJobs / pageSize),
+        pageSize
+    },
+    jobs
+});
+
+    } catch (error) {
+        return next(error);
+    }
+
+};
+
 const createJob = async(req:Request , res:Response ,next:NextFunction)=>{
     try{
 
@@ -220,18 +374,27 @@ const deleteJob = async(req:Request , res:Response ,next:NextFunction)=>{
               message : "invalid id" 
             })
         }
-        const deleted = await Job.findByIdAndDelete(req.params.id);
-        
-        if(!deleted){
-            return res.status(404).json({
-                message: "Job not found"
-            });
-        }
-         
-       return res.status(200).json({
-            message : "Job deleted successfully",
-            job : deleted
-        });
+        const job = await Job.findById(req.params.id);
+
+     if (!job) {
+    return res.status(404).json({
+        message: "Job not found"
+    }); 
+    }
+
+    if (!job.employer || job.employer.toString() !== req.user!.id) {
+    return res.status(403).json({
+        message: "You are not authorized to delete this job"
+    });
+    }
+
+    await job.deleteOne();
+
+   return res.status(200).json({
+    message: "Job deleted successfully",
+    job
+    });
+
     }
    catch(error) {
     return next(error);

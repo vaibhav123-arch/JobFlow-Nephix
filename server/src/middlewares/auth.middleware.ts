@@ -1,3 +1,4 @@
+
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
@@ -11,9 +12,15 @@ const authMiddleware = (
     res: Response,
     next: NextFunction
 ) => {
+    const jwtSecret = process.env.JWT_SECRET;
 
-    try{
-        const authHeader = req.headers.authorization;
+    if (!jwtSecret) {
+        return res.status(500).json({
+            message: "Server authentication configuration error"
+        });
+    }
+
+    const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
         return res.status(401).json({
@@ -23,18 +30,14 @@ const authMiddleware = (
 
     const token = authHeader.split(" ")[1];
 
-    const jwtSecret = process.env.JWT_SECRET;
+    try {
+        const decoded = jwt.verify(token, jwtSecret) as JwtPayload;
 
-    if (!jwtSecret) {
-    throw new Error("JWT_SECRET is not configured");
-    }
- 
-    const decoded = jwt.verify(token, jwtSecret) as JwtPayload;
+        req.user = decoded;
 
-    req.user = decoded;
+        return next();
 
-    return next();
-}catch(error) {
+    } catch (error) {
         return res.status(401).json({
             message: "Invalid or expired token"
         });
