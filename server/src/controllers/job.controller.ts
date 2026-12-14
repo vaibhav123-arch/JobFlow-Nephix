@@ -98,7 +98,7 @@ if (location) {
     Number(minSalary) > Number(maxSalary)
     ) {
     return res.status(400).json({
-        message: "Minimum salary cannot exceed maximum salary"
+        message: "Minimum salary can not exceed maximum salary"
     });
    }
 
