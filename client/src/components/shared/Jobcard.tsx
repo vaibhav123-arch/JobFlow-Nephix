@@ -4,9 +4,10 @@ import {
   MapPin,
   BriefcaseBusiness,
   Clock3,
-  Bookmark,
   ArrowUpRight,
+  Banknote,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface JobCardProps {
   title: string;
@@ -29,67 +30,73 @@ const JobCard = ({
 }: JobCardProps) => {
   return (
     <motion.div
-      whileHover={{ y: -6 }}
+      whileHover={{ y: -7 }}
       transition={{ duration: 0.25 }}
-      className="bg-white border border-slate-200 rounded-2xl p-6 hover:border-brand-200 hover:shadow-xl hover:shadow-indigo-100/50 transition-all"
+      className="group relative bg-white border border-slate-200 rounded-3xl p-6 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-100/50 transition-all duration-300"
     >
+      {/* Top section */}
       <div className="flex items-start justify-between">
-        <div className="bg-brand-50 text-brand-600 p-3 rounded-xl">
-          <BriefcaseBusiness size={24} />
+        <div className="w-14 h-14 flex items-center justify-center bg-brand-50 text-brand-600 rounded-2xl group-hover:bg-brand-600 group-hover:text-white transition-all duration-300">
+          <BriefcaseBusiness size={25} />
         </div>
 
-        <button
-          aria-label="Bookmark job"
-          className="text-slate-400 hover:text-brand-600 transition-colors"
-        >
-          <Bookmark size={21} />
-        </button>
+        <span className="text-xs font-bold text-slate-400 bg-slate-50 px-3 py-2 rounded-full">
+          {posted}
+        </span>
       </div>
 
-      <div className="mt-5">
-        <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-3 py-1.5 rounded-full">
+      {/* Job information */}
+      <div className="mt-6">
+        <span className="inline-flex text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1.5 rounded-full">
           {category}
         </span>
 
-        <h3 className="text-lg font-bold text-dark mt-4">
+        <h3 className="text-lg font-bold text-dark mt-4 line-clamp-2 group-hover:text-brand-600 transition-colors">
           {title}
         </h3>
 
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-sm font-medium text-slate-500 mt-2">
           {company}
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-4 mt-5 text-sm text-slate-500">
-        <span className="flex items-center gap-1.5">
-          <MapPin size={15} />
+      {/* Job details */}
+      <div className="flex flex-col gap-3 mt-6">
+        <span className="flex items-center gap-2 text-sm text-slate-500">
+          <MapPin size={16} className="text-brand-500 shrink-0" />
           {location}
         </span>
 
-        <span className="flex items-center gap-1.5">
-          <BriefcaseBusiness size={15} />
+        <span className="flex items-center gap-2 text-sm text-slate-500">
+          <BriefcaseBusiness size={16} className="text-brand-500 shrink-0" />
           {type}
+        </span>
+
+        <span className="flex items-center gap-2 text-sm text-slate-500">
+          <Banknote size={16} className="text-brand-500 shrink-0" />
+          {salary}
         </span>
       </div>
 
-      <div className="border-t border-slate-100 mt-6 pt-5 flex items-center justify-between">
-        <div>
-          <p className="font-bold text-dark">{salary}</p>
-          <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
-            <Clock3 size={12} />
-            {posted}
-          </p>
+      {/* Bottom section */}
+      <div className="border-t border-slate-100 mt-6 pt-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 text-xs text-slate-400">
+          <Clock3 size={14} />
+          <span>Posted {posted}</span>
         </div>
 
-        <button
-          aria-label={`View ${title} job`}
-          className="bg-brand-50 text-brand-600 p-2.5 rounded-xl hover:bg-brand-600 hover:text-white transition-colors"
+        <Link
+          to="/jobs"
+          aria-label={`Explore jobs like ${title}`}
+          className="inline-flex items-center gap-2 bg-brand-50 text-brand-600 px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-brand-600 hover:text-white transition-all duration-300"
         >
-          <ArrowUpRight size={19} />
-        </button>
+          View Jobs
+          <ArrowUpRight size={17} />
+        </Link>
       </div>
     </motion.div>
   );
 };
 
 export default JobCard;
+

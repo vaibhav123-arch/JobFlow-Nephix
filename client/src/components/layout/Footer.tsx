@@ -1,100 +1,174 @@
+
+import { motion } from "motion/react";
 import {
   BriefcaseBusiness,
   Globe,
   Users,
   MessageCircle,
+  ArrowUpRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Footer = () => {
-  return (
-    <footer className="bg-slate-950 text-white pt-16 pb-8">
-      <div className="max-w-7xl mx-auto px-6">
+  const currentYear = new Date().getFullYear();
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 pb-12">
+  const platformLinks = [
+    { label: "Home", path: "/" },
+    { label: "Find Jobs", path: "/jobs" },
+  ];
+
+  const userLinks = [
+    { label: "Create Account", path: "/register" },
+    { label: "Sign In", path: "/login" },
+    { label: "Browse Jobs", path: "/jobs" },
+  ];
+
+  const employerLinks = [
+    { label: "Post a Job", path: "/register?role=employer" },
+    { label: "Find Talent", path: "/register?role=employer" },
+    { label: "Employer Login", path: "/login" },
+  ];
+
+  const socialLinks = [
+  {
+    label: "GitHub",
+    icon: Globe,
+    url: "https://github.com",
+  },
+  {
+    label: "LinkedIn",
+    icon: Users,
+    url: "https://linkedin.com",
+  },
+  {
+    label: "Twitter",
+    icon: MessageCircle,
+    url: "https://twitter.com",
+  },
+];
+
+  return (
+    <footer className="relative overflow-hidden bg-slate-950 text-white pt-16 pb-8">
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-80 h-80 bg-brand-600/10 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="relative max-w-7xl mx-auto px-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 pb-14">
 
           {/* Brand */}
           <div>
-            <a href="/" className="flex items-center gap-2">
-              <div className="bg-brand-600 p-2 rounded-xl">
+            <Link to="/" className="inline-flex items-center gap-2 group">
+              <div className="bg-brand-600 p-2.5 rounded-xl shadow-lg shadow-brand-600/20 group-hover:scale-105 transition-transform">
                 <BriefcaseBusiness size={22} />
               </div>
 
               <span className="text-2xl font-extrabold tracking-tight">
                 Job<span className="text-brand-500">Flow</span>
               </span>
-            </a>
+            </Link>
 
             <p className="text-slate-400 text-sm leading-relaxed mt-5 max-w-xs">
               Connecting talented people with meaningful career opportunities.
               Your next chapter starts with JobFlow.
             </p>
 
-            <div className="flex items-center gap-4 mt-6">
-              <a href="https://github.com" target="_blank" rel="noreferrer"
-                aria-label="GitHub"
-                className="text-slate-400 hover:text-white transition-colors">
-                <Globe size={20} />
+            <div className="flex items-center gap-3 mt-7">
+              {socialLinks.map((social) => {
+                const Icon = social.icon;
 
-
-              </a>
-
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer"
-                aria-label="LinkedIn"
-                className="text-slate-400 hover:text-white transition-colors">
-                <Users size={20} />
-              </a>
-
-              <a href="https://twitter.com" target="_blank" rel="noreferrer"
-                aria-label="Twitter"
-                className="text-slate-400 hover:text-white transition-colors">
-                <MessageCircle size={20} />
-              </a>
+                return (
+                  <motion.a
+                    key={social.label}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.label}
+                    whileHover={{ y: -4 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:bg-brand-600 hover:border-brand-600 transition-colors"
+                  >
+                    <Icon size={18} />
+                  </motion.a>
+                );
+              })}
             </div>
           </div>
 
           {/* Platform */}
           <div>
-            <h3 className="font-bold text-lg">Platform</h3>
-            <ul className="space-y-3 mt-5 text-sm text-slate-400">
-              <li><a href="#home" className="hover:text-white">Home</a></li>
-              <li><a href="#jobs" className="hover:text-white">Find Jobs</a></li>
-              <li><a href="#about" className="hover:text-white">About Us</a></li>
+            <h3 className="font-bold text-base">Platform</h3>
+
+            <ul className="space-y-4 mt-6 text-sm text-slate-400">
+              {platformLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.path}
+                    className="inline-flex items-center gap-1 hover:text-brand-400 transition-colors"
+                  >
+                    {link.label}
+                    <ArrowUpRight size={13} />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* For Users */}
+          {/* Users */}
           <div>
-            <h3 className="font-bold text-lg">For Users</h3>
-            <ul className="space-y-3 mt-5 text-sm text-slate-400">
-              <li><a href="/register" className="hover:text-white">Create Account</a></li>
-              <li><a href="/login" className="hover:text-white">Sign In</a></li>
-              <li><a href="/jobs" className="hover:text-white">Browse Jobs</a></li>
+            <h3 className="font-bold text-base">For Job Seekers</h3>
+
+            <ul className="space-y-4 mt-6 text-sm text-slate-400">
+              {userLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.path}
+                    className="inline-flex items-center gap-1 hover:text-brand-400 transition-colors"
+                  >
+                    {link.label}
+                    <ArrowUpRight size={13} />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* For Employers */}
+          {/* Employers */}
           <div>
-            <h3 className="font-bold text-lg">For Employers</h3>
-            <ul className="space-y-3 mt-5 text-sm text-slate-400">
-              <li><a href="/register?role=employer" className="hover:text-white">Post a Job</a></li>
-              <li><a href="/register?role=employer" className="hover:text-white">Find Talent</a></li>
-              <li><a href="/login" className="hover:text-white">Employer Login</a></li>
+            <h3 className="font-bold text-base">For Employers</h3>
+
+            <ul className="space-y-4 mt-6 text-sm text-slate-400">
+              {employerLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.path}
+                    className="inline-flex items-center gap-1 hover:text-brand-400 transition-colors"
+                  >
+                    {link.label}
+                    <ArrowUpRight size={13} />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
-
         </div>
 
+        {/* Bottom bar */}
         <div className="border-t border-slate-800 pt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-slate-500">
-            © {new Date().getFullYear()} JobFlow. All rights reserved.
+          <p className="text-sm text-slate-500 text-center sm:text-left">
+            © {currentYear} JobFlow. All rights reserved.
           </p>
 
           <p className="text-sm text-slate-500">
             Built to connect people with opportunities.
           </p>
-        </div>
 
+          <Link
+            to="/"
+            className="text-sm text-slate-400 hover:text-brand-400 transition-colors"
+          >
+            Back to top ↑
+          </Link>
+        </div>
       </div>
     </footer>
   );
