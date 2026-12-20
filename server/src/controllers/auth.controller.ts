@@ -8,11 +8,16 @@ const registerUser = async(
     req:Request , res:Response ,next:NextFunction
 )=>{
  try{
-  const{name,email,password}=req.body;
+ const { name, email, password, role = "jobseeker" } = req.body;
 
   if(!name || !email || !password){
     return res.status(400).json({
         message: "Name,email and password required"
+    });
+  }
+  if (!["jobseeker", "employer"].includes(role)) {
+    return res.status(400).json({
+        message: "Invalid user role"
     });
   }
 
@@ -30,11 +35,11 @@ const existingUser = await User.findOne({
 
   const hashedPassword = await bcrypt.hash(password,10);
 
-  const newUser = await User.create({
+const newUser = await User.create({
     name,
     email:normalizedEmail,
     password:hashedPassword
-  });
+});
 
   return res.status(201).json({
     message: "User successfuly registered",

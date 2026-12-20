@@ -168,6 +168,61 @@ return res.status(200).json({
 
 };
 
+
+const getJobById = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: "Invalid job ID"
+            });
+        }
+
+        const job = await Job.findById(id);
+
+        if (!job) {
+            return res.status(404).json({
+                message: "Job not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Job fetched successfully",
+            job
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};
+
+
+const getEmployerJobs = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+        const jobs = await Job.find({
+            employer: req.user!.id
+        }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            message: "Employer jobs fetched successfully",
+            jobs
+        });
+    } catch (error) {
+        return next(error);
+    }
+};
+
+
+
 const createJob = async(req:Request , res:Response ,next:NextFunction)=>{
     try{
 
@@ -401,5 +456,11 @@ const deleteJob = async(req:Request , res:Response ,next:NextFunction)=>{
     };
 };
 
-
-export {getJobs,createJob,updateJob,deleteJob};
+export {
+    getJobs,
+    getJobById,
+    getEmployerJobs,
+    createJob,
+    updateJob,
+    deleteJob
+};
