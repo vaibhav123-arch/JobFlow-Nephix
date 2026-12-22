@@ -54,7 +54,7 @@ const Navbar = () => {
           </div>
 
           <span className="text-2xl font-extrabold tracking-tight text-dark">
-            Job<span className="text-brand-600">Flow</span>
+            Job<span className="text-brand-600">Adda</span>
           </span>
         </a>
 

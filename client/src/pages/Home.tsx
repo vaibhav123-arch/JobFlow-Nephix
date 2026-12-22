@@ -20,6 +20,7 @@ import HowItWorks from "../components/shared/HowItWorks";
 import WhyChooseUs from "../components/shared/WhyChooseUs";
 import CallToAction from "../components/shared/CallToAction";
 import Footer from "../components/layout/Footer";
+import CinematicIntro from "../components/shared/CinematicIntro";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -92,6 +93,8 @@ const Home = () => {
 
   return (
     <div className="min-h-screen overflow-hidden bg-background">
+
+      <CinematicIntro />
       <Navbar />
 
       {/* Hero Section */}
