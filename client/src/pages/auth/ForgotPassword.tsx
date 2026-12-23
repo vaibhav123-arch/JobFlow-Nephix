@@ -2,7 +2,6 @@
 import { motion } from "motion/react";
 import {
   BriefcaseBusiness,
-  Mail,
   ArrowLeft,
   ShieldCheck,
   LockKeyhole,
