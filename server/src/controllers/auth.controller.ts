@@ -37,8 +37,9 @@ const existingUser = await User.findOne({
 
 const newUser = await User.create({
     name,
-    email:normalizedEmail,
-    password:hashedPassword
+    email: normalizedEmail,
+    password: hashedPassword,
+    role
 });
 
   return res.status(201).json({
