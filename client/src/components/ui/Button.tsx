@@ -16,11 +16,16 @@ const Button = ({
   className = "",
 }: ButtonProps) => {
 
-  const variants = {
-    primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-lg shadow-indigo-200",
-    secondary: "bg-slate-100 text-slate-800 hover:bg-slate-200",
-    outline: "border border-slate-200 text-slate-700 hover:bg-slate-50",
-  };
+const variants = {
+  primary:
+    "bg-[#034f84] text-white hover:bg-[#023b63] shadow-lg shadow-[#034f84]/20",
+
+  secondary:
+    "bg-[#fff4df] text-[#034f84] hover:bg-[#ffebc2]",
+
+  outline:
+    "border border-[#034f84]/30 text-[#034f84] hover:bg-[#034f84]/5",
+};
 
   return (
     <motion.button

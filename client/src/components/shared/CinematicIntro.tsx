@@ -5,7 +5,6 @@ import {
   BriefcaseBusiness,
   Search,
   ArrowRight,
-  X,
 } from "lucide-react";
 
 const CinematicIntro = () => {
@@ -32,11 +31,36 @@ const CinematicIntro = () => {
 }, []);
 
   const [stage, setStage] = useState(0);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const handleExit = (path: string) => {
+  setIsClosing(true);
+
+  setTimeout(() => {
+    navigate(path);
+  }, 800);
+};
 
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-hidden bg-slate-950 text-white">
-    <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950">
+  <motion.div
+  className="fixed inset-0 z-[100] overflow-hidden bg-slate-950 text-white"
+>
+    <motion.div
+  animate={{ opacity: isClosing ? 0 : 1 }}
+  transition={{ duration: 0.8 }}
+  className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950"
+>
+
+   {/* Cinematic Background Video */}
+<video
+  autoPlay
+  muted
+  playsInline
+  className="absolute inset-0 h-full w-full object-cover"
+>
+  <source src="/videos/jobflow-intro.mp4" type="video/mp4" />
+</video>
 
   {/* Cinematic lighting */}
   <div className="absolute -left-20 top-20 h-96 w-96 rounded-full bg-indigo-500/20 blur-[120px]" />
@@ -45,42 +69,6 @@ const CinematicIntro = () => {
 
   {/* Dark overlay */}
   <div className="absolute inset-0 bg-black/30" />
-
-  {/* Staircase */}
-<div className="absolute bottom-0 left-0 flex h-1/2 w-full flex-col justify-end overflow-hidden">
-
-  {Array.from({ length: 7 }).map((_, index) => (
-    <motion.div
-      key={index}
-      initial={{ x: 100, opacity: 0 }}
-      animate={{
-        x: 0,
-        opacity: 1,
-      }}
-      transition={{
-        delay: index * 0.15,
-        duration: 0.6,
-      }}
-      className="h-12 w-full border-t border-indigo-300/20 bg-gradient-to-r from-slate-700 via-slate-600 to-slate-800 shadow-lg"
-      style={{
-        marginLeft: `${index * 5}%`,
-        width: `${100 - index * 5}%`,
-      }}
-    />
-  ))}
-
-</div>
-
-  {/* Main character */}
-<motion.div
-  initial={{ y: 100, opacity: 0 }}
-  animate={{
-    y: stage >= 1 ? -80 : 100,
-    opacity: 1,
-  }}
-  transition={{ duration: 4, ease: "easeInOut" }}
-  className="absolute bottom-20 left-1/2 -translate-x-1/2"
->
 
     {/* JobAdda branding */}
 <AnimatePresence>
@@ -96,7 +84,7 @@ const CinematicIntro = () => {
         <BriefcaseBusiness size={36} className="text-indigo-400" />
 
         <h1 className="text-5xl font-extrabold tracking-tight">
-          Job<span className="text-indigo-400">Adda</span>
+          Job<span className="text-indigo-400">Flow</span>
         </h1>
       </div>
 
@@ -118,7 +106,7 @@ const CinematicIntro = () => {
     >
       {/* Search Jobs */}
       <button
-        onClick={() => navigate("/jobs")}
+       onClick={() => handleExit("/jobs")}
         className="flex flex-1 items-center justify-center gap-3 rounded-2xl bg-indigo-600 px-6 py-5 font-bold text-white shadow-xl transition hover:-translate-y-1 hover:bg-indigo-500"
       >
         <Search size={22} />
@@ -128,7 +116,7 @@ const CinematicIntro = () => {
 
       {/* Post a Job */}
       <button
-        onClick={() => navigate("/register?role=employer")}
+      onClick={() => handleExit("/register?role=employer")}
         className="flex flex-1 items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-6 py-5 font-bold text-white backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white/20"
       >
         <BriefcaseBusiness size={22} />
@@ -152,15 +140,7 @@ const CinematicIntro = () => {
     className="h-32 w-20 rounded-t-2xl"
   />
 
-  {/* Job bag */}
-  {stage >= 2 && (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      className="absolute right-[-35px] top-20 h-16 w-10 rounded-lg border-2 border-amber-400 bg-amber-900"
-    />
-  )}
-</motion.div>
+
 
 {/* Skip Intro */}
 {stage < 3 && (
@@ -171,9 +151,42 @@ const CinematicIntro = () => {
     Skip Intro <ArrowRight size={15} className="ml-2 inline" />
   </button>
 )}
-
-</div>
-    </div>
+    </motion.div>
+    {isClosing && (
+  <motion.div
+    initial={{ x: 0 }}
+    animate={{ x: "-100%" }}
+    transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+    className="absolute inset-y-0 left-0 z-[110] w-1/2 overflow-hidden"
+  >
+    <video
+      autoPlay
+      muted
+      playsInline
+      className="absolute left-0 top-0 h-full w-[200%] max-w-none object-cover"
+    >
+      <source src="/videos/jobflow-intro.mp4" type="video/mp4" />
+    </video>
+  </motion.div>
+)}
+{isClosing && (
+  <motion.div
+    initial={{ x: 0 }}
+    animate={{ x: "100%" }}
+    transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+    className="absolute inset-y-0 right-0 z-[110] w-1/2 overflow-hidden"
+  >
+    <video
+      autoPlay
+      muted
+      playsInline
+      className="absolute right-0 top-0 h-full w-[200%] max-w-none object-cover"
+    >
+      <source src="/videos/jobflow-intro.mp4" type="video/mp4" />
+    </video>
+  </motion.div>
+)}
+  </motion.div>
   );
 };
 

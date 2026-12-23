@@ -54,7 +54,7 @@ const Navbar = () => {
           </div>
 
           <span className="text-2xl font-extrabold tracking-tight text-dark">
-            Job<span className="text-brand-600">Adda</span>
+            Job<span className="text-[#034f84]">Flow</span>
           </span>
         </a>
 
@@ -185,7 +185,7 @@ const Navbar = () => {
                       closeMenu();
                       navigate("/register");
                     }}
-                    className="flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-brand-600/20 transition-colors hover:bg-brand-700"
+                    className="flex items-center gap-2 rounded-xl bg-[#feb236] px-4 py-3 text-sm font-bold text-[#034f84] shadow-md shadow-[#feb236]/20 transition-colors hover:bg-[#e99b20]"
                   >
                     <UserPlus size={17} />
                     Get Started
